@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Support Copilot &middot; Local Demo Console</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="toasts" class="toast-stack" aria-live="polite"></div>
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirmModal" class="modal-overlay hidden">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <h2 id="confirmTitle" class="modal-title">Confirm action</h2>
+    <p id="confirmMessage" class="modal-text"></p>
+    <div class="modal-actions">
+      <button id="confirmCancelBtn" type="button" class="btn btn-secondary">Cancel</button>
+      <button id="confirmOkBtn" type="button" class="btn btn-primary">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-view">
+  <section class="login-card" aria-labelledby="loginTitle">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/>
+      </svg>
+    </div>
+    <h1 id="loginTitle" class="login-title">Support Copilot</h1>
+    <p class="login-sub">Local demo console &middot; H2 database + fake AI model</p>
+
+    <div id="loginAlert" class="alert alert-error hidden" role="alert">
+      <span class="alert-dot" aria-hidden="true">!</span>
+      <span id="loginAlertText"></span>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" class="input" type="email" value="admin@demo.local" autocomplete="username" placeholder="you@company.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" class="input" type="password" value="demo12345" autocomplete="current-password" placeholder="Enter your password" required>
+      </div>
+      <button id="loginBtn" class="btn btn-primary btn-block" type="submit">Login</button>
+    </form>
+
+    <div class="demo-hint">
+      <strong>Demo logins</strong> (local profile only)<br>
+      Admin: <code>admin@demo.local</code> / <code>demo12345</code><br>
+      Agent: <code>agent@demo.local</code> / <code>demo12345</code>
+    </div>
+  </section>
+</div>
+
+<!-- APP SHELL -->
+<div id="appView" class="app-shell hidden">
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="sidebar-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Support Copilot</div>
+        <div class="brand-tag">Local demo console</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Modules">
+      <div class="nav-label">Workspace</div>
+      <button type="button" class="nav-item active" data-view="documents" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        <span>Documents</span>
+      </button>
+      <button type="button" class="nav-item" data-view="agent">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><path d="M9.5 16.5h5"/></svg>
+        <span>Agent Chat</span>
+      </button>
+      <button type="button" class="nav-item" data-view="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+        <span>Document Chat</span>
+      </button>
+      <button type="button" class="nav-item" data-view="refunds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Refunds</span>
+      </button>
+      <button type="button" class="nav-item" data-view="evaluation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/></svg>
+        <span>Evaluation</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-box">
+        <span id="userAvatar" class="avatar user-avatar" aria-hidden="true">A</span>
+        <div class="user-info">
+          <div id="userName" class="user-name">Demo Admin</div>
+          <div id="userBadge" class="user-badge">Not logged in</div>
+        </div>
+      </div>
+      <button id="logoutBtn" type="button" class="btn btn-secondary btn-block logout-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 id="viewTitle">Documents</h1>
+      <p id="viewSubtitle">Upload company files and add them to the knowledge base.</p>
+    </header>
+
+    <main class="content">
+      <!-- DOCUMENTS -->
+      <section id="view-documents" class="view active" aria-label="Documents">
+        <div class="card">
+          <h2 class="card-title">Upload a document</h2>
+          <p class="card-sub">Supported types: PDF, DOCX, TXT, MD, HTML. Maximum size: 10 MB. The file is split into chunks and added to the knowledge base.</p>
+          <label class="sr-only" for="file">Choose a file</label>
+          <input id="file" type="file" accept=".pdf,.docx,.txt,.md,.html,.htm">
+          <div class="toolbar mt-12">
+            <button id="uploadBtn" type="button" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+              <span>Upload</span>
+            </button>
+            <button id="listDocsBtn" type="button" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
+              <span>Reload documents</span>
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Uploaded documents</h2>
+          <p class="card-sub">Documents in your company's knowledge base.</p>
+          <div id="docsList">
+            <div class="empty-state">
+              <div class="empty-title">No documents loaded</div>
+              <div class="empty-text">Upload a file above to add it to the knowledge base.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AGENT CHAT -->
+      <section id="view-agent" class="view" aria-label="Agent Chat">
+        <div class="card">
+          <h2 class="card-title">Support agent</h2>
+          <p class="card-sub">The agent runs real tools: order lookup, refund requests, support tickets, and knowledge base search. A human must approve or reject refund requests.</p>
+          <div class="alert alert-info">
+            <span class="alert-dot" aria-hidden="true">i</span>
+            <div><strong>Trigger keywords:</strong> an order number like <code>ORD-1001</code> with "order" or "status" calls order lookup. "refund" with an order number creates a PENDING refund request. "ticket" or "human agent" creates a support ticket. Words like "policy", "return", "how long", "shipping" or "warranty" call the knowledge base.</div>
+          </div>
+          <div id="agentMessages" class="chat-window" aria-live="polite">
+            <div class="chat-empty">
+              <div class="empty-title">No messages yet</div>
+              <div class="empty-text">Pick a quick action below or type a question. For example: "Check order ORD-1001".</div>
+            </div>
+          </div>
+          <div id="agentChips" class="chips mt-12">
+            <span class="chips-label">Quick actions:</span>
+            <button type="button" class="chip" data-text="Check order ORD-1001">Order lookup</button>
+            <button type="button" class="chip" data-text="Request a refund for ORD-1001 because it arrived damaged">Request refund</button>
+            <button type="button" class="chip" data-text="Create a ticket: my order ORD-1001 arrived damaged">Create ticket</button>
+            <button type="button" class="chip" data-text="How long do I have to return an item?">Knowledge base</button>
+          </div>
+          <div class="composer">
+            <label class="sr-only" for="agentQuestion">Agent question</label>
+            <textarea id="agentQuestion" class="input" rows="2" placeholder="Ask the agent...">Check order ORD-1001</textarea>
+            <button id="askAgentBtn" type="button" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+              <span>Ask agent</span>
+            </button>
+          </div>
+          <div class="composer-hint">Press Enter to send. Press Shift + Enter for a new line.</div>
+        </div>
+      </section>
+
+      <!-- DOCUMENT CHAT -->
+      <section id="view-chat" class="view" aria-label="Document Chat">
+        <div class="card">
+          <h2 class="card-title">Chat with your documents</h2>
+          <p class="card-sub">Answers come from your uploaded documents with numbered sources. Upload a file in Documents first. The local model returns a fixed demo answer.</p>
+          <div id="chatMessages" class="chat-window" aria-live="polite">
+            <div class="chat-empty">
+              <div class="empty-title">No messages yet</div>
+              <div class="empty-text">Ask a question about your documents. For example: "How long do I have to return an item?"</div>
+            </div>
+          </div>
+          <div class="composer">
+            <label class="sr-only" for="question">Question</label>
+            <textarea id="question" class="input" rows="2" placeholder="Ask a question about your documents...">How long do I have to return an item?</textarea>
+            <button id="askBtn" type="button" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+              <span>Ask</span>
+            </button>
+          </div>
+          <div class="composer-hint">Press Enter to send. Press Shift + Enter for a new line.</div>
+        </div>
+      </section>
+
+      <!-- REFUNDS -->
+      <section id="view-refunds" class="view" aria-label="Refunds">
+        <div class="card">
+          <h2 class="card-title">Refund requests</h2>
+          <p class="card-sub">Refund requests from the agent are PENDING. A user with the AGENT or ADMIN role can approve or reject them. This demo does not move money.</p>
+          <div class="field">
+            <label for="refundNote">Decision note (optional)</label>
+            <input id="refundNote" class="input" type="text" maxlength="1000" placeholder="For example: OK">
+          </div>
+          <button id="loadRefundsBtn" type="button" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>
+            <span>Load refunds</span>
+          </button>
+        </div>
+        <div id="refundsList">
+          <div class="empty-state">
+            <div class="empty-title">No refunds loaded</div>
+            <div class="empty-text">Click Load refunds to see refund requests for your company.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EVALUATION -->
+      <section id="view-evaluation" class="view" aria-label="Evaluation">
+        <div class="card">
+          <h2 class="card-title">Evaluation</h2>
+          <p class="card-sub">Runs the sample question set against your knowledge base and reports retrieval hit rate and citation accuracy. Needs the ADMIN role.</p>
+          <div id="evalWarning" class="alert alert-warning hidden" role="status">
+            <span class="alert-dot" aria-hidden="true">!</span>
+            <div><strong>No documents uploaded.</strong> Evaluation needs at least one document in the knowledge base. Upload a file in the <button type="button" class="link-btn" data-goto="documents">Documents</button> view, then run it again.</div>
+          </div>
+          <button id="evalBtn" type="button" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Run evaluation</span>
+          </button>
+        </div>
+        <div id="evalEmpty" class="card">
+          <div class="empty-state">
+            <div class="empty-title">No evaluation run yet</div>
+            <div class="empty-text">Click Run evaluation to check the sample questions against your documents.</div>
+          </div>
+        </div>
+        <div id="evalResult" class="card hidden">
+          <div class="result-head">
+            <h2 class="card-title">Results</h2>
+            <div class="toolbar" aria-label="Export evaluation report">
+              <button id="exportJsonBtn" type="button" class="btn btn-secondary btn-sm" title="Download the report as JSON">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                <span>JSON</span>
+              </button>
+              <button id="exportCsvBtn" type="button" class="btn btn-secondary btn-sm" title="Download the report as CSV">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                <span>CSV</span>
+              </button>
+              <button id="exportMdBtn" type="button" class="btn btn-secondary btn-sm" title="Download the report as Markdown">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                <span>Markdown</span>
+              </button>
+            </div>
+          </div>
+          <div id="evalStats" class="eval-stats"></div>
+          <div id="evalTable"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="app-core.js"></script>
+<script src="app-views.js"></script>
+<script src="app-admin.js"></script>
+</body>
+</html>

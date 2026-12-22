@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: support-copilot
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/support_copilot}
+    username: ${DB_USERNAME:support}
+    password: ${DB_PASSWORD:support}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+        temperature: 0.2
+      embedding:
+        model: text-embedding-3-small
+    vectorstore:
+      qdrant:
+        host: ${QDRANT_HOST:localhost}
+        port: ${QDRANT_PORT:6334}
+        api-key: ${QDRANT_API_KEY:}
+        collection-name: ${QDRANT_COLLECTION:support_copilot}
+        initialize-schema: true
+        use-tls: ${QDRANT_USE_TLS:false}
+        dimensions: 1536
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:support-copilot-dev-secret-change-me-0123456789}
+    jwt-ttl-minutes: ${JWT_TTL_MINUTES:60}
+  rag:
+    chunk-size: 500
+    chunk-overlap: 50
+    min-chunk-size-chars: 100
+    top-k: 5
+    similarity-threshold: 0.5
+  memory:
+    max-messages: ${MEMORY_MAX_MESSAGES:10}
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

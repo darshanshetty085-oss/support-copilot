@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "question": "How long do I have to return an item?",
+      "expectedFileName": "returns-policy.md",
+      "expectedKeyword": "30 days"
+    },
+    {
+      "question": "How long do refunds take after you receive the item?",
+      "expectedFileName": "returns-policy.md",
+      "expectedKeyword": "5 to 7 business days"
+    },
+    {
+      "question": "What should I do if my item arrives damaged?",
+      "expectedFileName": "returns-policy.md",
+      "expectedKeyword": "48 hours"
+    },
+    {
+      "question": "Can I return a gift card?",
+      "expectedFileName": "returns-policy.md",
+      "expectedKeyword": "Gift cards"
+    }
+  ]
+}

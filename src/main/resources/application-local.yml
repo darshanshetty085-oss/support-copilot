@@ -1,0 +1,39 @@
+# Local profile: start the app without Docker or an OpenAI key.
+# Uses an in-memory H2 database and fake AI beans from com.supportcopilot.local.
+# Data is lost when the app stops.
+spring:
+  datasource:
+    url: jdbc:h2:mem:support_copilot;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  ai:
+    openai:
+      api-key: local-profile-no-key-needed
+    model:
+      chat: none
+      embedding: none
+    vectorstore:
+      type: none
+
+app:
+  rag:
+    # Fake embeddings give low scores, so the local profile accepts every retrieved chunk.
+    similarity-threshold: 0.0
+  local:
+    # Demo accounts and demo data for the local profile only.
+    # Set enabled to false to start with an empty database.
+    seed:
+      enabled: true
+      admin-email: admin@demo.local
+      admin-password: demo12345
+      admin-display-name: Demo Admin
+      admin-company: Demo Company
+      agent-email: agent@demo.local
+      agent-password: demo12345
+      agent-display-name: Demo Agent
+      agent-company: Demo Company
+      demo-customer-email: customer@demo.local
