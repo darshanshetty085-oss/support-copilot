@@ -72,9 +72,9 @@ Refund approval (human in the loop)
 
 ## Requirements
 
-- Java 21 (installed on this machine)
-- Docker Desktop for PostgreSQL and Qdrant (not installed on this machine yet), or hosted PostgreSQL + Qdrant Cloud
-- An OpenAI API key
+- Java 21
+- Docker Desktop for PostgreSQL and Qdrant, or hosted PostgreSQL + Qdrant Cloud (optional: the `local` profile needs none of them)
+- An OpenAI API key (real profile only)
 
 ## Run locally
 
@@ -408,9 +408,9 @@ user isolation, without Docker, Qdrant or an API key.
 
 ## Not tested live yet
 
-- The tests use mocks and H2. The app has not been started against real PostgreSQL, Qdrant and OpenAI
-  on this machine (no Docker and no `OPENAI_API_KEY` here). Real tool calling by the model depends on
-  the OpenAI model you choose.
+- The tests use mocks and H2. The app has not been run against real PostgreSQL, Qdrant and OpenAI
+  yet. The `local` profile was run and tested with fake models. Real tool calling by the model depends
+  on the OpenAI model you choose.
 - Refunds do not move money. They only store a `PENDING`, `APPROVED` or `REJECTED` status.
 - Orders are sample rows in the `orders` table, not a real shop system.
 - Anyone can register with any company name. A real product would use invite codes or an
